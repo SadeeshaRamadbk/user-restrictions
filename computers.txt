@@ -1,0 +1,21 @@
+# Computer List for Bulk Deployment
+# One computer name per line
+# Lines starting with # are ignored
+
+# Finance Department
+FIN-PC-001
+FIN-PC-002
+FIN-PC-003
+
+# HR Department
+HR-PC-001
+HR-PC-002
+
+# Marketing
+MKT-PC-001
+MKT-PC-002
+MKT-PC-003
+
+# Sales
+SALES-PC-001
+SALES-PC-002

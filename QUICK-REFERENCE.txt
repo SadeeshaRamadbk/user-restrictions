@@ -1,0 +1,143 @@
+# ╔════════════════════════════════════════════════════════════════╗
+# ║         USER RESTRICTION DEPLOYMENT - QUICK REFERENCE          ║
+# ╚════════════════════════════════════════════════════════════════╝
+
+## 📌 SINGLE COMPUTER DEPLOYMENT
+
+┌─────────────────────────────────────────────────────────────────┐
+│ APPLY RESTRICTIONS (PowerShell - Run on target computer)        │
+└─────────────────────────────────────────────────────────────────┘
+irm https://YOUR-URL/Apply-Restrictions.ps1 | iex
+
+┌─────────────────────────────────────────────────────────────────┐
+│ REVERT RESTRICTIONS (PowerShell - Run on target computer)       │
+└─────────────────────────────────────────────────────────────────┘
+irm https://YOUR-URL/Apply-Restrictions.ps1 | iex -Revert
+
+┌─────────────────────────────────────────────────────────────────┐
+│ FROM CMD (Command Prompt)                                       │
+└─────────────────────────────────────────────────────────────────┘
+powershell -ExecutionPolicy Bypass -Command "irm https://YOUR-URL/Apply-Restrictions.ps1 | iex"
+
+
+## 🌐 REMOTE DEPLOYMENT (Single Computer)
+
+┌─────────────────────────────────────────────────────────────────┐
+│ APPLY to Remote Computer                                        │
+└─────────────────────────────────────────────────────────────────┘
+Invoke-Command -ComputerName PC-NAME -ScriptBlock {
+    irm https://YOUR-URL/Apply-Restrictions.ps1 | iex
+}
+
+┌─────────────────────────────────────────────────────────────────┐
+│ REVERT on Remote Computer                                       │
+└─────────────────────────────────────────────────────────────────┘
+Invoke-Command -ComputerName PC-NAME -ScriptBlock {
+    irm https://YOUR-URL/Apply-Restrictions.ps1 | iex -Revert
+}
+
+
+## 📦 BULK DEPLOYMENT (Multiple Computers)
+
+┌─────────────────────────────────────────────────────────────────┐
+│ Deploy to Multiple Computers (Manual List)                      │
+└─────────────────────────────────────────────────────────────────┘
+.\Deploy-Bulk.ps1 -Action Apply -ComputerNames PC-001,PC-002,PC-003
+
+┌─────────────────────────────────────────────────────────────────┐
+│ Deploy Using Computer List File                                 │
+└─────────────────────────────────────────────────────────────────┘
+.\Deploy-Bulk.ps1 -Action Apply -ComputerListFile computers.txt
+
+┌─────────────────────────────────────────────────────────────────┐
+│ Revert on All Computers in List                                 │
+└─────────────────────────────────────────────────────────────────┘
+.\Deploy-Bulk.ps1 -Action Revert -ComputerListFile computers.txt
+
+
+## 🔧 SETUP (One-Time)
+
+┌─────────────────────────────────────────────────────────────────┐
+│ STEP 1: Upload Apply-Restrictions.ps1 to GitHub                 │
+└─────────────────────────────────────────────────────────────────┘
+1. Create new repository (public or private)
+2. Upload Apply-Restrictions.ps1
+3. Click file → Click "Raw" button
+4. Copy the URL (starts with: https://raw.githubusercontent.com/...)
+
+┌─────────────────────────────────────────────────────────────────┐
+│ STEP 2: Update Deploy-Bulk.ps1                                  │
+└─────────────────────────────────────────────────────────────────┘
+Edit line 16 in Deploy-Bulk.ps1:
+$ScriptUrl = "YOUR-GITHUB-RAW-URL"
+
+┌─────────────────────────────────────────────────────────────────┐
+│ STEP 3: Enable PSRemoting (If using remote deployment)          │
+└─────────────────────────────────────────────────────────────────┘
+On each target computer (as Administrator):
+Enable-PSRemoting -Force
+
+
+## 📝 WHAT GETS APPLIED
+
+✓ Control Panel → DISABLED
+✓ Internet Options → DISABLED  
+✓ Proxy Settings → LOCKED
+✓ Proxy Server → 192.168.0.1:3128
+✓ Group Policy → UPDATED
+
+
+## ⚠️ REQUIREMENTS
+
+📌 Administrator privileges
+📌 Internet/network access to script URL
+📌 PowerShell 5.1 or higher
+📌 Windows Remote Management (for remote deployment)
+
+
+## 🆘 TROUBLESHOOTING
+
+┌─────────────────────────────────────────────────────────────────┐
+│ Error: "Execution policy does not allow..."                     │
+└─────────────────────────────────────────────────────────────────┘
+Solution: Use 'irm | iex' method (auto-bypasses) or run:
+Set-ExecutionPolicy RemoteSigned -Scope CurrentUser
+
+┌─────────────────────────────────────────────────────────────────┐
+│ Error: "Access to the path is denied"                           │
+└─────────────────────────────────────────────────────────────────┘
+Solution: Run PowerShell as Administrator
+
+┌─────────────────────────────────────────────────────────────────┐
+│ Error: "Cannot connect to remote computer"                      │
+└─────────────────────────────────────────────────────────────────┘
+Solution: Verify PSRemoting is enabled:
+Enable-PSRemoting -Force
+
+┌─────────────────────────────────────────────────────────────────┐
+│ Changes not taking effect?                                      │
+└─────────────────────────────────────────────────────────────────┘
+Solution: Log off and log back in (or restart computer)
+
+
+## 💡 PRO TIPS
+
+🎯 Create short aliases in PowerShell profile:
+   function Lock-PC { irm https://YOUR-URL/Apply-Restrictions.ps1 | iex }
+   function Unlock-PC { irm https://YOUR-URL/Apply-Restrictions.ps1 | iex -Revert }
+
+🎯 Use URL shortener for easier typing:
+   irm https://bit.ly/lock-pc | iex
+
+🎯 Deploy via Group Policy Startup Script:
+   Computer Configuration → Policies → Windows Settings → Scripts → Startup
+
+🎯 Schedule automatic deployment:
+   schtasks /create /tn "Apply Restrictions" /tr "powershell -ExecutionPolicy Bypass -Command \"irm https://YOUR-URL/Apply-Restrictions.ps1 | iex\"" /sc onlogon /ru SYSTEM
+
+
+## 📞 SUPPORT
+
+For issues or questions, contact IT Department
+Script version: 1.0
+Last updated: 2024
